@@ -29,6 +29,7 @@
 #include "game/vcs_hud.h"
 #include "game/vcs_input.h"
 #include "game/vcs_prompts.h"
+#include "game/vcs_remaster.h"
 #include "game/vcs_volume.h"
 #include "game/vcs_world_detail.h"
 #include "platform/platform.h"
@@ -352,6 +353,16 @@ namespace
 
     const Preset kAuthenticTiming[] = {{"display.timing", 0}, {"display.fps", 30}};
 
+    // Remaster (DECISIONS.md 2026-12-14, docs/REMASTER.md): the Vice look over everything the picture-quality
+    // settings can already do - 4x the original resolution with 4x MSAA and 8x filtering, the HUD at the screen's
+    // edges, and a wider, busier city. Every one of them stays an ordinary setting afterwards.
+    const Preset kRemaster[] = {
+        {"graphics.look", 1},        {"graphics.look_strength", 100}, {"display.aspect", 0},     {"display.hud", 2},
+        {"display.scale", 4},        {"display.msaa", 4},           {"display.aniso", 8},      {"display.timing", 1},
+        {"display.fps", 60},         {"display.vsync", kVsyncDefault}, {"enhance.traffic", 150}, {"enhance.peds", 120},
+        {"enhance.draw_distance", 150},
+    };
+
     void applyAuthentic()
     {
         for (const char *key : kPresetKeys)
@@ -428,6 +439,20 @@ namespace
         s.type = Type::Action;
         s.button = "Apply";
         s.onChange = [](int) { applyPreset("Balanced", kBalanced); };
+        settings::add(s);
+
+        s = {};
+        s.key = "presets.remaster";
+        s.page = "Display";
+        s.section = "Presets";
+        s.label = "Remaster";
+        s.help = "The remaster in one click: the Vice colour look, 4x the original resolution with 4x anti-aliasing and "
+                 "8x texture filtering, the HUD at the screen's edges, and a wider, busier city (150% traffic and draw "
+                 "distance, 120% pedestrians). Each stays a setting of its own afterwards; Display > Presets > Authentic "
+                 "puts the PS2's picture back.";
+        s.type = Type::Action;
+        s.button = "Apply";
+        s.onChange = [](int) { applyPreset("Remaster", kRemaster); };
         settings::add(s);
 
         s = {};
@@ -731,6 +756,7 @@ namespace
         vcs::prompts::registerSettings(); // the Enhancements page: button prompts by device (game/vcs_prompts.h)
         vcs::world::registerSettings();   // Enhancements > World: density, draw distance (game/vcs_world_detail.h)
         vcs::driveby::registerSettings(); // Enhancements > Combat: drive-by fire rate (game/vcs_driveby.h)
+        vcs::remaster::registerSettings(); // Graphics > Look and its strength, Graphics > Colour (game/vcs_remaster.h)
         vcs::registerEffectsSettings();   // Enhancements > Effects: Reduce Post Processing Effects (game/vcs_effects_timing.h)
 
         s = {};

@@ -1571,3 +1571,34 @@ volk and VMA, on macOS sse2neon). Each replacement was checked against the libra
   / F3 menus; only with a redesign), the Vulkan headers (the API itself), sse2neon (bit-exact SSE on ARM).
 - Cost: ~3,000 lines to keep (most of it the instruction tables), and a recompile prompt once for players (the
   recompiler changed; its output did not, so nothing of the game is rebuilt).
+
+## 2026-12-14 - A remaster look, as options (the user's wish: "remaster the game")
+
+- **What it is**: a colour grade over the finished picture (Graphics > Look: Original / Vice / Vivid, four sliders
+  under Graphics > Colour, a strength), and a **Display > Presets > Remaster** button beside Authentic and Balanced
+  that also picks 4x resolution, MSAA 4x, anisotropic 8x, the HUD at the screen's edges and a busier, wider city.
+  docs/REMASTER.md.
+- **Where the grade runs**: in the presenter's final quad, not in the GS shaders. The presenter already draws the
+  whole frame - 3D, HUD, menus, movies - at the window's size, so one pixel shader reaches everything, works the same
+  in every backend (D3D11, Vulkan, Metal) with no per-backend code, and costs no extra pass or texture. The GS
+  shaders stay exactly what the PS2's pipeline is, which is what makes the native renderer verifiable against the
+  VU (game-internals.md 6d).
+- **Authentic stays exact**: the Original look sends a strength of 0 and the shader returns its sample bit for bit,
+  so the default picture is the one before this change, not a re-grade of it. The project's rule ("authentic by
+  default; every enhancement an option") is what the grade had to fit into, and "off" means off, not "close".
+- **The grade is not a mode**: no separate render path, no pass that only runs when the look is on. The two extra
+  registers ride in the constant buffer the presenter already writes, and are rewritten only when a look or a
+  slider changes.
+- **The scissor around the picture**: the grade is clipped to the picture's rectangle so a lifted black cannot grey
+  the letterbox bars of a 4:3 picture in a 16:9 window. Without it, the Remaster look would make the bars visibly
+  not black, which no CRT ever did.
+- **A preset, not a fourth preset mechanism**: the Remaster button is an Action with the same `applyPreset` helper
+  as Authentic and Balanced, and every value it sets stays an ordinary row afterwards. A mode would have to be
+  explained, reset and debugged separately; a row of settings is already all three.
+- **Checked, not eyeballed**: the grade's promises (what "Black level", "Saturation", "Contrast" and "Warmth" say in
+  the menu) are machine-checked by `tools/remaster_check.py`, which compiles the shader file itself as C++ - the
+  alternative was a picture comparison, which needs the game, a disc and a GPU and would hide a wrong formula that
+  happens to look pleasant. NOT seen running: this sandbox has no compiler for the game, no disc and no GPU, so the
+  on-screen result is unverified here; what is verified is the maths, the shader compiling on all three backends'
+  paths, the constant layout, and the code compiling for Windows and Linux. The first player run should take the
+  before/after pairs `tools/scenes.py` gives and tune the Vice look's four numbers to taste.

@@ -36,6 +36,7 @@ namespace vcs::remaster
         LookOriginal = 0, // the picture as the GS draws it (every number neutral)
         LookVice,         // the deep, muted, warm evening the name promises
         LookVivid,        // saturated and crisp, the picture left as it was otherwise
+        LookDefinitive,   // the top tier: a filmic, cinematic grade (lifted blacks, strong contrast, rich warm colour)
         LookCount,
     };
 

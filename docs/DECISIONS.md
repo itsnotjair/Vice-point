@@ -1618,3 +1618,10 @@ volk and VMA, on macOS sse2neon). Each replacement was checked against the libra
   cap to the refresh - would have dropped the "60" the user asked for.
 - **Not measured here**: no compiler for the game, no disc, no GPU in this environment, so the on-screen rate is
   unverified; the doc says to confirm it with `VCS_TIMING_LOG=1` and `tools/cruise.py` on real hardware.
+
+## 2026-12-14 - a "Definitive" tier: the Mafia 3-style ceiling, not a pretend next-gen one
+
+- **The ask**: "make the graphics Mafia 3 level but not GTA 6." Interpreted as a believable *top tier* the player can pick, not a claim of literal next-gen fidelity. Delivered as a new **Look = Definitive** (a filmic grade: lifted blacks 6.5%, saturation 124%, contrast 116%, warmth +2.2%) and a **Display > Presets > Definitive** button that also maxes the engine's picture settings (8x internal resolution, 8x MSAA, 8x filtering, edge HUD, 300% traffic / pedestrians / draw distance) with the same locked 60 as the Remaster preset.
+- **Why "not GTA 6" is in the docs, not just the chat**: this renderer has no bloom, no HDR output and no real-time lighting, so the most a grade plus settings can do is a cinematic *colour* pass over the existing frame - richer and more filmic, not reconstructed geometry or global illumination. The docs (REMASTER.md, README) say so next to the button; the honest limit is the project's own "what a remaster still wants" list (bloom / HDR / audio), unchanged.
+- **Cost is named, not hidden**: 8x resolution with 8x MSAA will not hold 60 on a modest GPU; the doc says so and tells the player to drop Internal resolution to 4x/6x. The grade itself is free, so the look survives the downgrade.
+- **Checked, not asserted**: tools/remaster_check.py now knows four looks (was three) and gates *both* presets' rows against the registered settings; 16 of 16 checks pass.

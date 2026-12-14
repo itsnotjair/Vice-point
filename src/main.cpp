@@ -366,6 +366,17 @@ namespace
         {"enhance.draw_distance", 150},
     };
 
+    // Definitive (docs/REMASTER.md): the top visual tier - the Definitive look over everything maxed out. The most this
+    // renderer can do today: 8x the original resolution with 8x MSAA and 8x filtering, the HUD at the screen's edges,
+    // and the city at three times its traffic, pedestrians and draw distance. A filmic grade plus the engine's picture
+    // settings at their caps; not literal Mafia 3 / GTA 6 fidelity (no bloom, HDR or real-time lighting yet - see docs).
+    const Preset kDefinitive[] = {
+        {"graphics.look", 3},        {"graphics.look_strength", 100}, {"display.aspect", 0},     {"display.hud", 2},
+        {"display.scale", 8},        {"display.msaa", 8},           {"display.aniso", 8},      {"display.timing", 1},
+        {"display.fps", 60},         {"display.vsync", 1},            {"enhance.traffic", 300}, {"enhance.peds", 300},
+        {"enhance.draw_distance", 300},
+    };
+
     void applyAuthentic()
     {
         for (const char *key : kPresetKeys)
@@ -456,6 +467,20 @@ namespace
         s.type = Type::Action;
         s.button = "Apply";
         s.onChange = [](int) { applyPreset("Remaster", kRemaster); };
+        settings::add(s);
+        s = {};
+        s.key = "presets.definitive";
+        s.page = "Display";
+        s.section = "Presets";
+        s.label = "Definitive";
+        s.help = "The top visual tier in one click: the Definitive colour look, 8x the original resolution with 8x "
+                 "anti-aliasing and 8x texture filtering, the HUD at the screen's edges, and a city at three times its "
+                 "traffic, pedestrians and draw distance. The most this renderer can do today - a filmic grade over the "
+                 "engine's picture settings at their caps. Not literal Mafia 3 / GTA 6 fidelity (no bloom, HDR or "
+                 "real-time lighting yet); Display > Presets > Authentic puts the PS2's picture back.";
+        s.type = Type::Action;
+        s.button = "Apply";
+        s.onChange = [](int) { applyPreset("Definitive", kDefinitive); };
         settings::add(s);
 
         s = {};

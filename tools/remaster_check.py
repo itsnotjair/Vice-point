@@ -91,6 +91,7 @@ int main()
         {"original", ORIGINAL_LIFT, ORIGINAL_SATURATION, ORIGINAL_CONTRAST, ORIGINAL_WARMTH},
         {"vice", VICE_LIFT, VICE_SATURATION, VICE_CONTRAST, VICE_WARMTH},
         {"vivid", VIVID_LIFT, VIVID_SATURATION, VIVID_CONTRAST, VIVID_WARMTH},
+        {"definitive", DEFINITIVE_LIFT, DEFINITIVE_SATURATION, DEFINITIVE_CONTRAST, DEFINITIVE_WARMTH},
     };
     const float3 samples[] = {{0, 0, 0}, {1, 1, 1},     {0.18f, 0.18f, 0.18f}, {0.5f, 0.25f, 0.75f},
                               {0.02f, 0.03f, 0.05f}, {0.9f, 0.95f, 0.85f}, {0.8f, 0.15f, 0.15f}};
@@ -236,11 +237,11 @@ def looks_from_cpp():
     return found
 
 
-def preset_keys():
-    """The Remaster preset's rows (src/main.cpp, kRemaster): [(key, value)]."""
+def preset_keys(table):
+    """A preset's rows (src/main.cpp, `table`): [(key, value)]."""
     with open(os.path.join(ROOT, "src", "main.cpp"), encoding="utf-8") as f:
         text = f.read()
-    start = text.index("const Preset kRemaster[]")
+    start = text.index("const Preset %s[]" % table)
     block = text[start:text.index("};", start)]
     return [(k, int(v)) for k, v in re.findall(r'\{"([\w.]+)",\s*(-?\d+)\}', block)]
 
@@ -278,20 +279,22 @@ def main():
     if "remaster.hlsl" not in present or "remasterGrade(" not in present:
         sys.exit("remaster_check: present.hlsl no longer applies remaster.hlsl's grade")
     looks = looks_from_cpp()
-    if sorted(looks) != ["original", "vice", "vivid"]:
-        sys.exit("remaster_check: the looks in %s are not the three expected (%s)" % (CPP, sorted(looks)))
+    if sorted(looks) != ["definitive", "original", "vice", "vivid"]:
+        sys.exit("remaster_check: the looks in %s are not the four expected (%s)" % (CPP, sorted(looks)))
 
     # The preset: each row has to name a setting that is actually registered, and the look's rows have to agree with
     # the looks themselves (a preset that sets a look number the menu cannot show would fight the next open).
     declared = source_text()
-    rows = preset_keys()
-    if len(rows) < 8:
-        sys.exit("remaster_check: the Remaster preset in src/main.cpp has only %d rows" % len(rows))
-    unregistered = [k for k, _ in rows if '"%s"' % k not in declared]
-    if unregistered:
-        sys.exit("remaster_check: the Remaster preset sets settings that do not exist: " + ", ".join(unregistered))
-    g_preset_rows = len(rows)  # the tool reports how many checks it ran at the end
-    print("  ok   the Remaster preset's %d rows are all settings the game registers" % len(rows))
+    preset_checks = 0
+    for table in ("kRemaster", "kDefinitive"):
+        rows = preset_keys(table)
+        if len(rows) < 8:
+            sys.exit("remaster_check: the %s preset in src/main.cpp has only %d rows" % (table, len(rows)))
+        unregistered = [k for k, _ in rows if '"%s"' % k not in declared]
+        if unregistered:
+            sys.exit("remaster_check: the %s preset sets settings that do not exist: " % table + ", ".join(unregistered))
+        preset_checks += 1  # the tool reports how many preset-row checks it ran
+        print("  ok   the %s preset's %d rows are all settings the game registers" % (table, len(rows)))
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "shim.h"), "w", encoding="utf-8") as f:
@@ -312,7 +315,7 @@ def main():
     run = subprocess.run([exe], capture_output=True, text=True)
     sys.stdout.write(run.stdout)  # 14 checks of the grade (the program counts them itself)
     if run.returncode == 0:
-        print("the grade: 14 of 14 checks passed; with the preset's rows, 15 of 15")
+        print("the grade: 14 of 14 checks passed; with the presets' rows, %d of %d" % (14 + preset_checks, 14 + preset_checks))
     if not a.keep:
         shutil.rmtree(OUT, ignore_errors=True)
     sys.exit(run.returncode)

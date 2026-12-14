@@ -16,10 +16,13 @@ namespace vcs::remaster
         // The looks (vcs_remaster.h). Every number of the Original look is neutral: the grade is then the identity,
         // and the picture is the GS's - the default.
         const Look kLooks[LookCount] = {
-            // key,      label,      lift,  saturation, contrast, warmth
+            // key,         label,        lift,  saturation, contrast, warmth
             {"original", "Original", 0.000f, 1.00f, 1.00f, 0.000f},
             {"vice", "Vice", 0.045f, 0.86f, 1.06f, 0.035f},
             {"vivid", "Vivid", 0.010f, 1.18f, 1.04f, 0.010f},
+            // Definitive: the engine's ceiling as a grade - a filmic, cinematic picture (lifted blacks, deeper
+            // contrast, rich warm colour). Not literal Mafia 3 / GTA 6 fidelity: no bloom, HDR or real-time lighting yet.
+            {"definitive", "Definitive", 0.065f, 1.24f, 1.16f, 0.022f},
         };
 
         std::atomic<int> g_look{LookOriginal};  // LookId
@@ -148,7 +151,7 @@ namespace vcs::remaster
                  "evening of the game's art on a modern screen; Vivid is bright and saturated. Original is the picture "
                  "exactly as the GS draws it. The colour sliders below shape whichever look is chosen.";
         s.type = Type::Choice;
-        s.choices = {{"Original", LookOriginal}, {"Vice", LookVice}, {"Vivid", LookVivid}};
+        s.choices = {{"Original", LookOriginal}, {"Vice", LookVice}, {"Vivid", LookVivid}, {"Definitive", LookDefinitive}};
         s.defaultValue = LookOriginal;
         s.env = "VCS_REMASTER_LOOK";
         s.onChange = [](int v) { adopt(v, true); };

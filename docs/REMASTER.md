@@ -28,8 +28,9 @@ running, exactly - not nearly.
 | Original | 0 | 100 | 100 | 0 | The GS's picture, untouched (the default) |
 | Vice | 45 (4.5%) | 86 | 106 | 35 (+3.5%) | The deep, muted, warm evening the game's art wants on a modern screen |
 | Vivid | 10 (1%) | 118 | 104 | 10 (+1%) | Bright and saturated, the picture otherwise as drawn |
+| Definitive | 65 (6.5%) | 124 | 116 | 22 (+2.2%) | The top tier: a filmic, cinematic grade - lifted blacks, deeper contrast, rich warm colour |
 
-`Vice` is the one the Remaster preset picks. Its numbers are a starting point chosen to be easy to live with, not
+`Vice` is the one the Remaster preset picks; `Definitive` is the top tier (below). Its numbers are a starting point chosen to be easy to live with, not
 measured from anything: a black point just high enough to read as a lifted shadow rather than a grey wash, a light
 muting (86) that leaves the game's oranges and greens recognisable, a touch of contrast so the muting does not read
 as flatness, and warmth kept far enough from a tint that a white car still looks white. They are worth a pass with
@@ -75,6 +76,32 @@ It is a button, not a mode: every value is an ordinary setting afterwards, and t
 at a time; **Authentic** next to it puts every Display and Graphics row back to the PS2's. The resolution and
 filtering rows are restart settings (they are, in the engine), so the menu says so and the next start shows the
 fuller picture.
+
+## The Definitive preset (the top tier)
+
+**Display > Presets > Definitive** (`presets.definitive`, `kDefinitive` in `src/main.cpp`) is the "turn it all the way up"
+tier: the Definitive look over the engine's picture settings at their caps. It is the Mafia 3-style cinematic look this
+renderer can reach - filmic, warm, high-contrast - and not a pretend next-gen one: there is still no bloom, no HDR and
+no real-time lighting here (see "What a remaster still wants"). It sets, in one click:
+
+| Setting | Value | Where it lives |
+|---|---|---|
+| Look | Definitive, at 100% | Graphics > Image quality |
+| Internal resolution | 8x of 640x448 | Graphics > Image quality (`display.scale`) |
+| Anti-aliasing | MSAA 8x | Graphics > Image quality (`display.msaa`) |
+| Texture filtering | Anisotropic 8x | Graphics > Image quality (`display.aniso`) |
+| HUD | Screen edges | Display > Screen (`display.hud`) |
+| Traffic density | 300% | Enhancements > World (`enhance.traffic`) |
+| Pedestrian density | 300% | Enhancements > World (`enhance.peds`) |
+| Draw distance | 300% | Enhancements > World (`enhance.draw_distance`) |
+| Game timing | Frame-rate independent | Display > Frame rate (`display.timing`) |
+| Frame rate cap | 60 | Display > Frame rate (`display.fps`) |
+| Vertical sync | On | Display > Frame rate (`display.vsync`) |
+
+8x internal resolution with 8x MSAA is the heavy end: on a modest GPU it will not hold 60, and vsync then shows 30 (or 20
+on a 60 Hz display) rather than tearing. Drop **Internal resolution** to 4x or 6x if the rate is not steady - the look
+itself costs nothing. As with the Remaster preset, every row is an ordinary setting afterwards, and **Authentic** puts
+the PS2's picture back.
 
 ## A/B for one run
 

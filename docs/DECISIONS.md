@@ -1602,3 +1602,19 @@ volk and VMA, on macOS sse2neon). Each replacement was checked against the libra
   on-screen result is unverified here; what is verified is the maths, the shader compiling on all three backends'
   paths, the constant layout, and the code compiling for Windows and Linux. The first player run should take the
   before/after pairs `tools/scenes.py` gives and tune the Vice look's four numbers to taste.
+
+## 2026-12-14 - the Remaster preset turns vertical sync on (off is the default elsewhere)
+
+- **The ask**: the remaster had to "run at 60 fps and be super stable". A 60 fps software cap with vertical sync off
+  tears and is not phase-locked to the monitor, so the rate looks unstable; that was the gap. The fix is the Remaster
+  preset setting **Display > Vertical sync = On** alongside its 60 fps cap and frame-rate-independent timing.
+- **Why it breaks the usual rule**: vertical sync is **Off by default** in this port (the user's choice 2026-11-13, and
+  the Authentic and Balanced presets keep to it). The remaster turns it on for *its own preset only* - not the default,
+  not the other presets - because a stable 60 is the whole point of the Remaster button. Off stays the default everywhere
+  else, so the rule holds; this is a scoped override with a reason, recorded here and in docs/REMASTER.md ("Stable 60 fps").
+- **The high-refresh caveat called out, not hidden**: 60 divides 60/120/180/240 evenly (exact lock) but not 144/165/75,
+  where a vsync-locked 60 judders. The doc points to the two clean fixes already in the menu (cap = Display refresh, or
+  the OS at 60 Hz). This is the honest limit of "60 and stable" across hardware; the alternative - silently snapping the
+  cap to the refresh - would have dropped the "60" the user asked for.
+- **Not measured here**: no compiler for the game, no disc, no GPU in this environment, so the on-screen rate is
+  unverified; the doc says to confirm it with `VCS_TIMING_LOG=1` and `tools/cruise.py` on real hardware.

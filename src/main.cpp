@@ -356,10 +356,13 @@ namespace
     // Remaster (DECISIONS.md 2026-12-14, docs/REMASTER.md): the Vice look over everything the picture-quality
     // settings can already do - 4x the original resolution with 4x MSAA and 8x filtering, the HUD at the screen's
     // edges, and a wider, busier city. Every one of them stays an ordinary setting afterwards.
+    // Vertical sync is On (not the Off default elsewhere): with the 60 fps cap below, the frame is locked to the
+    // monitor's refresh - no tearing, no phase drift. Independent timing (display.timing = 1) keeps it 60 regardless
+    // of how busy the city is, so the rate does not wander with the scene. See docs/REMASTER.md ("Stable 60 fps").
     const Preset kRemaster[] = {
         {"graphics.look", 1},        {"graphics.look_strength", 100}, {"display.aspect", 0},     {"display.hud", 2},
         {"display.scale", 4},        {"display.msaa", 4},           {"display.aniso", 8},      {"display.timing", 1},
-        {"display.fps", 60},         {"display.vsync", kVsyncDefault}, {"enhance.traffic", 150}, {"enhance.peds", 120},
+        {"display.fps", 60},         {"display.vsync", 1},            {"enhance.traffic", 150}, {"enhance.peds", 120},
         {"enhance.draw_distance", 150},
     };
 

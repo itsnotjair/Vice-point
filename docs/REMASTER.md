@@ -128,3 +128,39 @@ settings that already existed. The rest of the idea, in the order it would pay o
   quietly redefine "black" for the tests.
 - **The letterbox stays black.** `drawWindow` and `capture` scissor the grade to the picture's rectangle (above), and
   the grade keeps the sample's alpha, so the presenter's alpha blend over the black clear behaves as it always did.
+
+## Stable 60 fps
+
+The Remaster preset locks to a steady, tear-free 60 through three settings, not one:
+
+- **Game timing = Frame-rate independent** (`display.timing = 1`). The step the game advances each frame follows the
+  host clock, so the frame rate does not rise and fall with how busy the scene is - a quiet alley and a packed
+  intersection both run at 60. (Original timing holds 60 only while the game can keep up, so it wanders.)
+- **Frame rate cap = 60** (`display.fps = 60`). The limiter lets exactly one frame through per 1/60 s and, crucially,
+  does **not** try to catch up after a hitch: a long frame resets the schedule to now rather than queuing several to
+  repay the debt, so a stutter cannot cascade into a spiral of dropped frames (`vcs_framerate.cpp`, "behind: no
+  catching up").
+- **Vertical sync = On** (`display.vsync = 1`). The frame waits for the monitor's refresh, so it is shown once, intact
+  - no tearing, and no phase drift between the game's clock and the display's. This is the one setting the preset
+  takes off the project's usual default: vertical sync is Off by default (the user's choice, 2026-11-13, kept by the
+  Authentic and Balanced presets), but a software 60 fps cap with vertical sync off tears and is not locked to the
+  display, which is the opposite of "stable". The remaster turns it on for its own preset only (DECISIONS.md).
+
+### The one caveat: high-refresh monitors
+
+On a **60 Hz** display (and 120 / 180 / 240 Hz, which are whole multiples of 60) the cap and the refresh divide evenly,
+so the lock is exact. On a **144 / 165 / 75 Hz** display, 60 does not divide the refresh a whole number of times, so a
+vsync-locked 60 shows some frames twice and some three times - a soft judder. Two clean fixes, both already in the menu:
+
+- set **Display > Frame rate** to **Display refresh** (the cap follows the monitor, and vsync locks it perfectly - smooth,
+  just not 60 on that hardware), or
+- in the OS, set the display to **60 Hz** (the cap then divides evenly again).
+
+### What was and was not checked
+
+This sandbox has no compiler for the game, no disc and no GPU, so the on-screen rate is unverified here. What is
+verified: the preset's three rows are real settings (`tools/remaster_check.py` refuses a preset naming a setting that
+does not exist), the present modes wire up (D3D11 `Present(1)` for vsync, Vulkan `VK_PRESENT_MODE_FIFO_KHR`), and the
+limiter's no-catch-up behaviour is in the code. The rate itself should be confirmed on real hardware with
+`VCS_TIMING_LOG=1` (prints fps, the EE clock's share of real time, and the last frame's sleep) and `tools/cruise.py`'s
+hitch report.

@@ -15,7 +15,8 @@ struct Params
 {
     float4 rect;
     float2 uvMax;
-    float2 pad;
+    float4 grade;
+    float4 grade2;
 };
 
 struct vcs_main_out

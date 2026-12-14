@@ -2,6 +2,7 @@
 #include "render/presenter.h"
 
 #include "platform/platform.h"
+#include "game/vcs_remaster.h"
 #include "render/gs_shaders.h"
 #include "render/ui_renderer.h"
 #include "rhi/rhi.h"
@@ -22,7 +23,9 @@ namespace present
         {
             float rect[4];  // NDC left, top, right, bottom
             float uvMax[2];
-            float pad[2];
+            float pad[2];    // HLSL packs uvMax into its own 16-byte register: grade starts at offset 32, as in present.hlsl
+            float grade[4];  // the remaster's grade: lift, saturation, contrast, warmth (vcs::remaster::grade)
+            float grade2[4]; // strength, 0, 0, 0
         };
 
         std::unique_ptr<rhi::Device> g_device;
@@ -44,6 +47,10 @@ namespace present
         }
 
         std::atomic<float> g_displayAspect{4.0f / 3.0f};
+        // The remaster's grade as last written into g_params (vcs::remaster::grade); the look's revision says when to
+        // write it again (render/presenter.h)
+        float g_grade[5] = {0.0f, 1.0f, 1.0f, 0.0f, 0.0f};
+        uint64_t g_gradeRevision = ~0ull;
         int g_backendSetting = -1; // rhi::Backend; -1: the default
         int g_gpuSetting = 0;      // an rhi::Gpu id (0: the fastest card)
 
@@ -68,9 +75,10 @@ namespace present
         }
 
         // The bound pass's target is targetWidth x targetHeight; the src region is shown at display aspect `aspect`
-        // inside the game's frame (fitRect)
+        // inside the game's frame (fitRect). `graded` false draws the picture as it came (the brightness probe measures
+        // the scene, not the look: a lifted black is not a black frame that went away).
         void drawPicture(const Picture &picture, int srcWidth, int srcHeight, float aspect, int targetWidth, int targetHeight,
-                         float frameAspect = 0.0f)
+                         float frameAspect = 0.0f, bool graded = true)
         {
             if (!picture.texture || srcWidth <= 0 || srcHeight <= 0 || targetWidth <= 0 || targetHeight <= 0 || aspect <= 0.0f)
                 return;
@@ -79,9 +87,20 @@ namespace present
             auto ndcX = [&](float px) { return px / targetWidth * 2.0f - 1.0f; };
             auto ndcY = [&](float py) { return 1.0f - py / targetHeight * 2.0f; };
             const rhi::TextureDesc &td = picture.texture->desc();
+            // the grade is re-read only when a look or a colour slider changed (vcs::remaster::revision)
+            const uint64_t revision = vcs::remaster::revision();
+            if (revision != g_gradeRevision)
+            {
+                vcs::remaster::grade(g_grade);
+                g_gradeRevision = revision;
+            }
+            const float neutral[5] = {0.0f, 1.0f, 1.0f, 0.0f, 0.0f};
+            const float *g = graded ? g_grade : neutral;
             const Params params{{ndcX(x0), ndcY(y0), ndcX(x0 + w), ndcY(y0 + h)},
                                 {static_cast<float>(srcWidth) / td.width, static_cast<float>(srcHeight) / td.height},
-                                {0.0f, 0.0f}};
+                                {0.0f, 0.0f},
+                                {g[0], g[1], g[2], g[3]},
+                                {g[4], 0.0f, 0.0f, 0.0f}};
             g_device->updateBuffer(*g_params, &params, sizeof(params));
             g_device->setPipeline(*g_pipeline);
             g_device->setConstants(0, *g_params);
@@ -241,7 +260,14 @@ namespace present
         pass.clearColor = true;
         pass.name = "window";
         g_device->beginPass(pass);
+        // The remaster grades the picture, not the bars around it: the scissor keeps the look's lifted blacks out of
+        // the letterbox (the picture is in the window's frame, presenter.h)
+        float fx = 0.0f, fy = 0.0f, fw = 0.0f, fh = 0.0f;
+        fitRect(aspect, frameAspect, static_cast<float>(w), static_cast<float>(h), fx, fy, fw, fh);
+        g_device->setScissor(static_cast<int>(fx), static_cast<int>(fy), static_cast<int>(fw + 0.5f),
+                             static_cast<int>(fh + 0.5f));
         drawPicture(picture, srcWidth, srcHeight, aspect, static_cast<int>(w), static_cast<int>(h), frameAspect);
+        g_device->setScissor(0, 0, static_cast<int>(w), static_cast<int>(h));
         uiRender(ImGui::GetDrawData());
         g_device->endPass();
     }
@@ -275,7 +301,7 @@ namespace present
         pass.clearColor = true;
         pass.name = "luma probe";
         g_device->beginPass(pass);
-        drawPicture(picture, srcWidth, srcHeight, static_cast<float>(kW) / kH, kW, kH);
+        drawPicture(picture, srcWidth, srcHeight, static_cast<float>(kW) / kH, kW, kH, 0.0f, false);
         g_device->endPass();
         uint8_t rgba[kW * kH * 4];
         if (!g_device->readTexture(*g_lumaTarget, 0, 0, kW, kH, rgba))
@@ -315,7 +341,12 @@ namespace present
         pass.clearColor = true;
         pass.name = "capture";
         g_device->beginPass(pass);
+        float fx = 0.0f, fy = 0.0f, fw = 0.0f, fh = 0.0f;
+        fitRect(aspect, frameAspect, static_cast<float>(width), static_cast<float>(height), fx, fy, fw, fh);
+        g_device->setScissor(static_cast<int>(fx), static_cast<int>(fy), static_cast<int>(fw + 0.5f),
+                             static_cast<int>(fh + 0.5f));
         drawPicture(picture, srcWidth, srcHeight, aspect, width, height, frameAspect);
+        g_device->setScissor(0, 0, width, height);
         if (ImDrawData *data = ImGui::GetDrawData(); data && data->Valid && data->DisplaySize.x > 0.0f && data->DisplaySize.y > 0.0f)
         {
             ImDrawData scaled = *data; // the window's UI, stretched to the capture size

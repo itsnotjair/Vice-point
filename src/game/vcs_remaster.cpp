@@ -20,9 +20,10 @@ namespace vcs::remaster
             {"original", "Original", 0.000f, 1.00f, 1.00f, 0.000f},
             {"vice", "Vice", 0.045f, 0.86f, 1.06f, 0.035f},
             {"vivid", "Vivid", 0.010f, 1.18f, 1.04f, 0.010f},
-            // Definitive: the engine's ceiling as a grade - a filmic, cinematic picture (lifted blacks, deeper
-            // contrast, rich warm colour). Not literal Mafia 3 / GTA 6 fidelity: no bloom, HDR or real-time lighting yet.
-            {"definitive", "Definitive", 0.065f, 1.24f, 1.16f, 0.022f},
+            // Definitive: the top tier - a Mafia 3-style filmic grade (deep shadows, warm amber, high contrast).
+            // Evokes Mafia 3's cinematic look as a colour pass only; no bloom (sourced/neon glow), HDR or
+            // real-time lighting.
+            {"definitive", "Definitive", 0.020f, 0.95f, 1.30f, 0.080f},
         };
 
         std::atomic<int> g_look{LookOriginal};  // LookId
@@ -146,10 +147,10 @@ namespace vcs::remaster
         s.key = "graphics.look";
         s.page = "Graphics";
         s.section = "Image quality";
-        s.label = "Look";
         s.help = "The colour grade over the whole picture, at the window's resolution: Vice is the deep, muted, warm "
-                 "evening of the game's art on a modern screen; Vivid is bright and saturated. Original is the picture "
-                 "exactly as the GS draws it. The colour sliders below shape whichever look is chosen.";
+                 "evening of the game's art on a modern screen; Vivid is bright and saturated; Definitive is the top "
+                 "tier, a Mafia 3-style filmic grade (deep shadows, strong warm amber, high contrast). Original is the "
+                 "picture exactly as the GS draws it. The colour sliders below shape whichever look is chosen.";
         s.type = Type::Choice;
         s.choices = {{"Original", LookOriginal}, {"Vice", LookVice}, {"Vivid", LookVivid}, {"Definitive", LookDefinitive}};
         s.defaultValue = LookOriginal;

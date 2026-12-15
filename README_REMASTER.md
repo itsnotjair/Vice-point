@@ -15,10 +15,11 @@ when you want the upgrade.
 - a **wider, busier city** — 150% traffic and draw distance, 120% pedestrians,
 - a **locked, tear-free 60 fps** (see below).
 
-**Display -> Presets -> Definitive** is the same idea turned all the way up: the **Definitive** colour look over
-the engine's picture settings at their caps - 8x internal resolution, 8x anti-aliasing, three-times traffic,
-pedestrians and draw distance. The most this renderer can do today; not literal Mafia 3 / GTA 6 fidelity (no
-bloom, HDR or real-time lighting yet).
+**Display -> Presets -> Definitive** is the same idea turned all the way up: the **Definitive** colour look - a
+Mafia 3-style filmic grade (deep shadows, strong warm amber, high contrast) - over the engine's picture settings at
+their caps: 8x internal resolution, 8x anti-aliasing, three-times traffic, pedestrians and draw distance. The most
+this renderer can do as a colour pass - it evokes Mafia 3's warm, cinematic look but cannot reproduce its bloom
+(neon / bright-source glow) or real-time lighting; no HDR output either.
 
 Every value it sets stays a normal setting you can change afterwards, and **Display → Presets → Authentic**
 puts the PS2's original picture and frame rate back.
@@ -26,7 +27,7 @@ puts the PS2's original picture and frame rate back.
 ### The look itself
 
 **Graphics → Look:** **Original** (the default — exactly the PS2 picture), **Vice** (deep, muted, warm — the
-evening Vice City wants on a modern screen), or **Vivid** (brighter and more saturated, otherwise as drawn), or **Definitive** (the top tier — a filmic, cinematic grade: lifted blacks, deeper contrast, rich warm colour).
+evening Vice City wants on a modern screen), or **Vivid** (brighter and more saturated, otherwise as drawn), or **Definitive** (the top tier — a Mafia 3-style filmic grade: deep shadows, strong warm amber, high contrast; a colour pass that evokes Mafia 3, without its bloom or real-time lighting).
 **Look strength** blends the chosen look over the game's own picture, so 50% is halfway there.
 
 Four sliders under **Graphics → Colour** shape it:

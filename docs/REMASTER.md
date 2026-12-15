@@ -28,7 +28,7 @@ running, exactly - not nearly.
 | Original | 0 | 100 | 100 | 0 | The GS's picture, untouched (the default) |
 | Vice | 45 (4.5%) | 86 | 106 | 35 (+3.5%) | The deep, muted, warm evening the game's art wants on a modern screen |
 | Vivid | 10 (1%) | 118 | 104 | 10 (+1%) | Bright and saturated, the picture otherwise as drawn |
-| Definitive | 65 (6.5%) | 124 | 116 | 22 (+2.2%) | The top tier: a filmic, cinematic grade - lifted blacks, deeper contrast, rich warm colour |
+| Definitive | 20 (2%) | 95 | 130 | 80 (+8%) | The top tier: a Mafia 3-style filmic grade - deep shadows, warm amber, high contrast. Colour pass only: no bloom (sourced/neon glow not reproduced), HDR or real-time lighting. |
 
 `Vice` is the one the Remaster preset picks; `Definitive` is the top tier (below). Its numbers are a starting point chosen to be easy to live with, not
 measured from anything: a black point just high enough to read as a lifted shadow rather than a grey wash, a light
@@ -80,9 +80,12 @@ fuller picture.
 ## The Definitive preset (the top tier)
 
 **Display > Presets > Definitive** (`presets.definitive`, `kDefinitive` in `src/main.cpp`) is the "turn it all the way up"
-tier: the Definitive look over the engine's picture settings at their caps. It is the Mafia 3-style cinematic look this
-renderer can reach - filmic, warm, high-contrast - and not a pretend next-gen one: there is still no bloom, no HDR and
-no real-time lighting here (see "What a remaster still wants"). It sets, in one click:
+tier: the Definitive look - a Mafia 3-style filmic grade retuned to the reference (deep shadows at a 2% black level,
+95% saturation, 130% contrast, +8% warmth) - over the engine's picture settings at their caps. It is the closest this
+renderer can get to Mafia 3's warm, amber, high-contrast look - a cinematic colour pass over the finished frame, not a
+reconstruction of Mafia 3's lighting. It has no bloom, so the glow that surrounds Mafia 3's neon and bright sources
+(and that may appear in reference images) is not reproduced here; there is no HDR output and no real-time lighting
+either (see "What a remaster still wants"). It sets, in one click:
 
 | Setting | Value | Where it lives |
 |---|---|---|

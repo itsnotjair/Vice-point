@@ -366,11 +366,12 @@ namespace
         {"enhance.draw_distance", 150},
     };
 
-    // Definitive (docs/REMASTER.md): the top visual tier - the Definitive look over everything maxed out. The most this
-    // renderer can do today: 8x the original resolution with 8x MSAA and 8x filtering, the HUD at the screen's edges,
-    // and the city at three times its traffic, pedestrians and draw distance. A filmic grade plus the engine's picture
-    // settings at their caps; not literal Mafia 3 / GTA 6 fidelity (no bloom, HDR or real-time lighting yet - see docs).
     const Preset kDefinitive[] = {
+    // Definitive (docs/REMASTER.md): the top visual tier - the Definitive look, a Mafia 3-style filmic grade (deep
+    // shadows, warm amber, high contrast), over everything maxed out. The most this renderer can do as a colour pass:
+    // 8x the original resolution with 8x MSAA and 8x filtering, the HUD at the screen's edges, and the city at three
+    // times its traffic, pedestrians and draw distance. It evokes Mafia 3's cinematic look but cannot reproduce its
+    // bloom (sourced/neon glow) or real-time lighting; no HDR output either - see docs.
         {"graphics.look", 3},        {"graphics.look_strength", 100}, {"display.aspect", 0},     {"display.hud", 2},
         {"display.scale", 8},        {"display.msaa", 8},           {"display.aniso", 8},      {"display.timing", 1},
         {"display.fps", 60},         {"display.vsync", 1},            {"enhance.traffic", 300}, {"enhance.peds", 300},
@@ -473,11 +474,12 @@ namespace
         s.page = "Display";
         s.section = "Presets";
         s.label = "Definitive";
-        s.help = "The top visual tier in one click: the Definitive colour look, 8x the original resolution with 8x "
-                 "anti-aliasing and 8x texture filtering, the HUD at the screen's edges, and a city at three times its "
-                 "traffic, pedestrians and draw distance. The most this renderer can do today - a filmic grade over the "
-                 "engine's picture settings at their caps. Not literal Mafia 3 / GTA 6 fidelity (no bloom, HDR or "
-                 "real-time lighting yet); Display > Presets > Authentic puts the PS2's picture back.";
+        s.help = "The top visual tier in one click: the Definitive look - a Mafia 3-style filmic grade (deep shadows, "
+                 "strong warm amber, high contrast) - with everything maxed: 8x internal resolution, 8x MSAA, 8x texture "
+                 "filtering, HUD at the screen's edges, 3x traffic / pedestrians / draw distance, locked to a steady 60 "
+                 "fps. The most this renderer can do as a colour pass over the finished frame - it evokes Mafia 3's warm, "
+                 "cinematic look but cannot reproduce its bloom (neon / bright-source glow) or real-time lighting; no HDR "
+                 "output either. Display > Presets > Authentic restores the PS2's picture.";
         s.type = Type::Action;
         s.button = "Apply";
         s.onChange = [](int) { applyPreset("Definitive", kDefinitive); };

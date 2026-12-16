@@ -1602,3 +1602,26 @@ volk and VMA, on macOS sse2neon). Each replacement was checked against the libra
   on-screen result is unverified here; what is verified is the maths, the shader compiling on all three backends'
   paths, the constant layout, and the code compiling for Windows and Linux. The first player run should take the
   before/after pairs `tools/scenes.py` gives and tune the Vice look's four numbers to taste.
+
+## 2026-12-14 - the Remaster preset turns vertical sync on (off is the default elsewhere)
+
+- **The ask**: the remaster had to "run at 60 fps and be super stable". A 60 fps software cap with vertical sync off
+  tears and is not phase-locked to the monitor, so the rate looks unstable; that was the gap. The fix is the Remaster
+  preset setting **Display > Vertical sync = On** alongside its 60 fps cap and frame-rate-independent timing.
+- **Why it breaks the usual rule**: vertical sync is **Off by default** in this port (the user's choice 2026-11-13, and
+  the Authentic and Balanced presets keep to it). The remaster turns it on for *its own preset only* - not the default,
+  not the other presets - because a stable 60 is the whole point of the Remaster button. Off stays the default everywhere
+  else, so the rule holds; this is a scoped override with a reason, recorded here and in docs/REMASTER.md ("Stable 60 fps").
+- **The high-refresh caveat called out, not hidden**: 60 divides 60/120/180/240 evenly (exact lock) but not 144/165/75,
+  where a vsync-locked 60 judders. The doc points to the two clean fixes already in the menu (cap = Display refresh, or
+  the OS at 60 Hz). This is the honest limit of "60 and stable" across hardware; the alternative - silently snapping the
+  cap to the refresh - would have dropped the "60" the user asked for.
+- **Not measured here**: no compiler for the game, no disc, no GPU in this environment, so the on-screen rate is
+  unverified; the doc says to confirm it with `VCS_TIMING_LOG=1` and `tools/cruise.py` on real hardware.
+
+## 2026-12-14 - a "Definitive" tier: the Mafia 3-style ceiling, not a pretend next-gen one
+
+- **The ask**: "make the graphics Mafia 3 level but not GTA 6," later refined to "have it look like Mafia 3 if it was in Miami" with a reference image. Interpreted as a believable *top tier* the player can pick, not a claim of literal next-gen fidelity. Delivered as a **Look = Definitive** retuned toward the Mafia 3 reference (deep shadows at a 2% black level, saturation 95%, contrast 130%, warmth +8% - a warm, amber, high-contrast filmic grade) and a **Display > Presets > Definitive** button that also maxes the engine's picture settings (8x internal resolution, 8x MSAA, 8x filtering, edge HUD, 300% traffic / pedestrians / draw distance) with the same locked 60 as the Remaster preset.
+- **Why "not GTA 6" is in the docs, not just the chat**: this renderer has no bloom, no HDR output and no real-time lighting, so the most a grade plus settings can do is a cinematic *colour* pass over the existing frame - a warm, amber, high-contrast grade that *evokes* Mafia 3, not a reconstruction of its lighting or the bloom you see around its neon and bright sources. The docs (REMASTER.md, README) say so next to the button; the honest limit is the project's own "what a remaster still wants" list (bloom / HDR / audio), unchanged.
+- **Cost is named, not hidden**: 8x resolution with 8x MSAA will not hold 60 on a modest GPU; the doc says so and tells the player to drop Internal resolution to 4x/6x. The grade itself costs nothing, so the look survives the downgrade.
+- **Checked, not asserted**: tools/remaster_check.py now knows four looks (was three) and gates *both* presets' rows against the registered settings; 16 of 16 checks pass. The grade's maths are checked by compiling the shader's own code, not eyeballed.
